@@ -277,7 +277,7 @@ a.cat small{color:var(--mute)}
 <p class="crumb"><a href="#sp">Sản phẩm</a> &nbsp;›&nbsp; <b>Giỏ hàng</b></p>
 <div class="ctable"><div class="chead"><div>Thông tin sản phẩm</div><div>Đơn giá</div><div>Số lượng</div><div>Thành tiền</div></div><div id="crows"></div></div>
 <div class="cbottom">
-<div class="cinfo"><h2>Thông tin giao hàng</h2>
+<div class="cinfo"><h2>Thông tin giao hàng (không bắt buộc)</h2>
 <label for="name">Họ và tên</label><input id="name" autocomplete="name" placeholder="Nguyễn Văn A">
 <label for="phone">Số điện thoại</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0901 234 567">
 <label for="prov">Tỉnh / Thành phố</label><input id="prov" autocomplete="address-level1" placeholder="Ví dụ: Đà Nẵng">
@@ -429,7 +429,7 @@ const SHIP=[
 const PAY=[
 {id:"cod",n:"Thanh toán khi nhận hàng (COD)",note:"Trả tiền khi nhận hàng"},
 {id:"bank",n:"Chuyển khoản ngân hàng",note:"Tiệm gửi số tài khoản khi xác nhận đơn"}];
-const feeTxt=x=>x.fee===null?"Tiệm báo sau":x.fee===0?"Miễn phí":fm(x.fee);
+const feeTxt=()=>"Thông báo sau";
 const chosen=(name,list)=>{const r=document.querySelector(`input[name=${name}]:checked`);return list.find(o=>o.id===(r&&r.value))||list[0]};
 const selShip=()=>chosen("ship",SHIP),selPay=()=>chosen("pay",PAY);
 const fullAddr=()=>selShip().pickup?"Nhận tại cửa hàng":[$("addr").value.trim(),$("ward").value.trim(),$("prov").value.trim()].filter(Boolean).join(", ");
@@ -544,10 +544,6 @@ const copyImg=async()=>{try{if(!billBlob)return false;await navigator.clipboard.
 const chk=e=>{const m=$("msg"),pm=$("cm");
 const bad=(t,id)=>{e.preventDefault();pm.textContent=t;if(id)$(id).focus();return false};
 if(!m.value)return bad("Giỏ hàng đang trống.");
-if(!$("name").value.trim())return bad("Bạn điền họ tên nhé.","name");
-if(!/^0\d{9,10}$/.test($("phone").value.replace(/[\s.\-]/g,"")))return bad("Số điện thoại chưa đúng, ví dụ 0901234567.","phone");
-if(!selShip().pickup){if(!$("prov").value.trim())return bad("Bạn điền tỉnh/thành phố nhé.","prov");if(!$("ward").value.trim())return bad("Bạn điền phường/xã nhé.","ward");if(!$("addr").value.trim())return bad("Bạn điền địa chỉ cụ thể (số nhà, tên đường) nhé.","addr")}
-if(selShip().local){const n=$("prov").value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/\s+/g,"");if(!n.includes("danang"))return bad("ShopeeFood chỉ giao trong Đà Nẵng. Nếu giao tỉnh khác, bạn chọn SPX Express nhé.","prov")}
 return true};
 const cp=()=>{const m=$("msg");m.focus({preventScroll:true});m.select();m.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand("copy")}catch(_){}if(!ok){try{navigator.clipboard.writeText(m.value).catch(()=>{});ok=true}catch(_){}}return ok};
 $("checkout").onclick=e=>{if(!chk(e))return;showBill()};
