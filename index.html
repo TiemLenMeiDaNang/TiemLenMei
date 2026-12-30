@@ -420,7 +420,7 @@ if(x.info)h+=`<h3 class="dh">Mô tả sản phẩm</h3><ul class="desc">${x.info
 if(x.opts)h+=x.opts.map((o,i)=>`<p class="selrow"><b>${o.name}</b>${o.note?` <small>(${o.note})</small>`:""}</p><div class="opts">${o.values.map(v=>`<button class="optb${OI(x.id,v)?" oi":""}" data-opt="${i}" data-val="${v}" aria-pressed="false"${(o.out||[]).includes(v)?' disabled title="Hết hàng"':""}>${OI(x.id,v)?`<img src="${OI(x.id,v).t}" alt="">`:""}${v}</button>`).join("")}</div>${o.out&&o.out.length?`<p class="outnote">Size bị gạch ngang là tạm hết hàng.</p>`:""}`).join("");
 if(x.c==="Len sợi"){const d=x.d||Array(6).fill("Đang cập nhật");h+=`<h3 class="dh">Mô tả sản phẩm</h3><ul class="desc">${["Chất liệu","Cỡ sợi","Chiều dài sợi","Trọng lượng","Kim móc sử dụng","Kim đan sử dụng"].map((t,i)=>`<li>${t}: ${d[i]}</li>`).join("")}</ul><h3 class="dh">Lưu ý</h3><ul class="desc note"><li>Hình ảnh sản phẩm chỉ mang tính chất tham khảo do len sợi thường bị lệch màu theo từng lô hàng khác nhau.</li><li>Màu sắc hiển thị trên mỗi thiết bị sẽ có sự khác nhau.</li><li>Nếu cần, hãy nhắn tin cho shop để được hỗ trợ.</li></ul>`}
 if(hasC(x))h+=`<p class="selrow"><b>Chọn màu</b> <i class="sq selt" id="selthumb" role="img" aria-label="Màu đang chọn" hidden></i> <span id="selc">(chưa chọn)</span></p><div class="sw">${ATL[x.id].k.map(c=>`<button data-col="${c}" aria-pressed="false" title="Màu ${cl(c)}${isLg(x.id,c)?" (loang)":""}"><i class="sq" role="img" aria-label="Màu ${cl(c)}" style="${sprite(x.id,c)}"></i><span>${c}${isLg(x.id,c)&&!String(c).startsWith("L.")?" loang":""}</span></button>`).join("")}</div>`;
-h+=`<p><b>Số lượng</b> <span class="qty"><button data-q="-1" aria-label="Giảm">−</button> <span id="qv">1</span> <button data-q="1" aria-label="Tăng">+</button></span></p><div class="acts"><button data-da="n" style="background:var(--rose);color:#fff">Thêm vào giỏ</button>${x.l&&!hasC(x)?`<button data-da="l" style="background:var(--lilac);color:#5c1a38">Thêm màu loang</button>`:""}<a class="gocart" href="#/gio-hang">Xem giỏ hàng</a></div><p id="pdm" role="status"></p>`;
+h+=`<p class="qrow"><b>Số lượng</b> <span class="qty"><button data-q="-1" aria-label="Giảm">−</button> <span id="qv">1</span> <button data-q="1" aria-label="Tăng">+</button></span></p><div class="acts"><button data-da="n" style="background:var(--rose);color:#fff">Thêm vào giỏ</button>${x.l&&!hasC(x)?`<button data-da="l" style="background:var(--lilac);color:#5c1a38">Thêm màu loang</button>`:""}<a class="gocart" href="#/gio-hang">Xem giỏ hàng</a></div><p id="pdm" role="status"></p>`;
 $("pcontent").innerHTML=`<div class="pgrid"><div class="pleft">${cv}</div><div class="pright">${h}</div></div>`;
 $("pcrumb").textContent=x.n;
 }
@@ -584,10 +584,32 @@ draw();upd();route();
 #pview .pright .acts{position:fixed;left:0;right:0;bottom:0;z-index:80;margin:0;flex-wrap:nowrap;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 #pdm{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:81;margin:0;padding:8px 12px;border-radius:12px;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.15);text-align:center}
 #pdm:empty{display:none}
-body:has(#pview:not([hidden]) .acts){padding-bottom:80px}
-body:has(#pview:not([hidden]) .acts) .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#pview .qrow{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:80;margin:0;padding:10px 16px 2px;display:flex;justify-content:center;align-items:center;gap:14px;background:var(--card);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#pview .qrow .qty button{width:34px;height:34px;font-size:18px}
+#pview .pright .acts{box-shadow:none}
+#pview #pdm{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+body:has(#pview:not([hidden]) .acts){padding-bottom:130px}
+body:has(#pview:not([hidden]) .acts) .fab{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
 }
 </style>
+<script>
+// Ảnh màu nét: để ảnh vào anh/mau/<mã sản phẩm>/<số màu>.jpg rồi thêm mã sản phẩm vào danh sách dưới
+const HD=[3];
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-col]");
+  if(!b||!HD.includes(Number(pdId)))return;
+  document.getElementById("pvhd")?.remove();
+  const id=pdId,col=b.dataset.col,img=new Image();
+  img.className="cover";img.id="pvhd";img.alt="Màu "+col;
+  img.onload=()=>{
+    const ps=document.getElementById("pvs");
+    if(!ps||pdId!==id||sel!==col)return;
+    document.getElementById("pvhd")?.remove();
+    ps.hidden=true;ps.after(img);
+  };
+  img.src=`anh/mau/${id}/${col}.jpg`;
+});
+</script>
 <style>.sw button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.sw button:disabled span::after{content:" (hết)"}</style>
 <script>
 const STOCK_URL=""; // dán link Cloudflare Worker vào giữa hai dấu ngoặc kép
