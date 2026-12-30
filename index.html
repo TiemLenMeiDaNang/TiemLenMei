@@ -37,6 +37,8 @@ h2{font-size:26px;margin:0 0 6px}
 .ball i{width:64px;height:64px;border-radius:50%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.12)}
 .card h3{font-size:16px;margin:6px 0 0}
 .card small{color:var(--mute)}
+.card .brief{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5;color:var(--mute)}
+@media(max-width:640px){.card .brief{font-size:11.5px}}
 .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
 .price{font-weight:800}
 .add{border:0;background:var(--mint);color:#7a2447;border-radius:99px;padding:6px 14px;font-weight:700}
@@ -432,7 +434,7 @@ const list=P.filter(x=>(cur==="Tất cả"||x.c===cur)&&(cur!=="Nguyên liệu"|
 $("scat").value=cur;
 $("subf").innerHTML=cur==="Nguyên liệu"?["","Nguyên liệu làm túi","Khác"].map(v=>`<button class="chip" data-s="${v||"all"}" aria-pressed="${sub===v}">${v||"Tất cả"}</button>`).join(""):"";
 $("sinfo").innerHTML=query?`Kết quả cho “${esc(query)}”: ${list.length} sản phẩm. <button class="clink" data-c="Tất cả">Xóa tìm kiếm</button>`:"";
-$("grid").innerHTML=list.map(x=>`<article class="card"><a class="ball" href="${pUrl(x)}" aria-label="Xem ${x.n}" style="background:${x.col}33">${COV[x.id]?`<img src="${cvr(x)}" alt="" loading="lazy">`:`<i style="background:${x.col}"></i>`}</a><a class="tl" href="${pUrl(x)}"><h3>🌸 ${x.n} 🌸</h3></a>${x.u&&x.u!=="cuộn"?`<small>${x.u}</small>`:""}<div class="row"><span class="price">${hasRange(x)?"Từ "+fm(pRange(x)[0]):fm(x.p)}${hasC(x)&&x.l?" – "+fm(x.l):x.l?" <small>thường</small>":""}</span>${hasC(x)||x.opts?`<a class="add" href="${pUrl(x)}">${hasC(x)?"Chọn màu":"Chọn loại"}</a>`:`<button class="add" data-a="${x.id}">Thêm</button>`}</div>${x.l&&!hasC(x)?`<div class="row" style="margin-top:0"><span class="price">${fm(x.l)} <small>loang</small></span><button class="add" data-a="${x.id}l">Thêm</button></div>`:""}</article>`).join("");
+$("grid").innerHTML=list.map(x=>`<article class="card"><a class="ball" href="${pUrl(x)}" aria-label="Xem ${x.n}" style="background:${x.col}33">${COV[x.id]?`<img src="${cvr(x)}" alt="" loading="lazy">`:`<i style="background:${x.col}"></i>`}</a><a class="tl" href="${pUrl(x)}"><h3>🌸 ${x.n} 🌸</h3></a>${x.c==="Len sợi"&&x.d?`<ul class="brief"><li>Chất liệu: ${x.d[0]||"Đang cập nhật"}</li><li>Cỡ sợi: ${x.d[1]||"Đang cập nhật"}</li></ul>`:""}${x.u&&x.u!=="cuộn"?`<small>${x.u}</small>`:""}<div class="row"><span class="price">${hasRange(x)?"Từ "+fm(pRange(x)[0]):fm(x.p)}${hasC(x)&&x.l?" – "+fm(x.l):x.l?" <small>thường</small>":""}</span>${hasC(x)||x.opts?`<a class="add" href="${pUrl(x)}">${"Chọn"}</a>`:`<button class="add" data-a="${x.id}">Thêm</button>`}</div>${x.l&&!hasC(x)?`<div class="row" style="margin-top:0"><span class="price">${fm(x.l)} <small>loang</small></span><button class="add" data-a="${x.id}l">Thêm</button></div>`:""}</article>`).join("");
 if(!list.length)$("grid").innerHTML=query?'<p class="gempty">Không tìm thấy sản phẩm phù hợp. Bạn thử từ khóa khác hoặc nhắn Zalo cho tiệm để được tư vấn nhé.</p>':'<p class="gempty">Nhóm này đang được cập nhật. Bạn nhắn Zalo cho tiệm để được tư vấn nhé.</p>';
 markNav();
 }
@@ -574,6 +576,29 @@ renderOpts();
 function setStk(){document.documentElement.style.setProperty('--stkh',(document.querySelector('.stk').offsetHeight+8)+'px')}
 setStk();addEventListener('resize',setStk);addEventListener('load',setStk);
 draw();upd();route();
+</script>
+<style>
+.card .row{flex-direction:column;align-items:center;gap:6px;text-align:center}
+.card .row .add{align-self:stretch;text-align:center}
+@media (max-width:760px){
+#pview .pright .acts{position:fixed;left:0;right:0;bottom:0;z-index:80;margin:0;flex-wrap:nowrap;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#pdm{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:81;margin:0;padding:8px 12px;border-radius:12px;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.15);text-align:center}
+#pdm:empty{display:none}
+body:has(#pview:not([hidden]) .acts){padding-bottom:80px}
+body:has(#pview:not([hidden]) .acts) .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<style>.sw button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.sw button:disabled span::after{content:" (hết)"}</style>
+<script>
+const STOCK_URL=""; // dán link Cloudflare Worker vào giữa hai dấu ngoặc kép
+if(STOCK_URL){
+const PRE={1:"MILK50G",2:"MILKMACXANH",3:"BBYARN",4:"COTTONLOVE",5:"YAOHWOOL",6:"MERINO",7:"NHUNGDUA",8:"NHUNGGAU",9:"NHUNG3.5MM",10:"SWEETCANDY",12:"SOIVAICRAFTYARN",13:"DETWOOLIE",15:"MACRAMESHINE",16:"MOHAIR250(3Soi)",17:"MOHAIRLOANG250",18:"COTTONSILK",19:"SOISIMPLY",20:"SOIAMIGOCOTTON",21:"SOICOROFITE",23:"KEOBONG",25:"LENBONGTUYET",26:"LENBONGXU"};
+const skuOf=(id,c)=>{let p=PRE[id];if(!p)return"";c=String(c);if(c.startsWith("L.")){const n=c.slice(2).padStart(2,"0");if(id==6){p="MERINOLOANG";c=n}else c="L"+n}else c=c.padStart(2,"0");return p+"."+c};
+let STOCK=null;
+const mark=()=>{if(!STOCK)return;document.querySelectorAll(".sw button[data-col]").forEach(b=>{const q=STOCK[skuOf(pdId,b.dataset.col)];b.disabled=q!==undefined&&q<=0})};
+new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+fetch(STOCK_URL).then(r=>r.ok?r.json():null).then(d=>{if(d&&!d.error){STOCK=d;mark()}}).catch(()=>{});
+}
 </script>
 </body>
 </html>
