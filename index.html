@@ -610,6 +610,119 @@ document.addEventListener("click",e=>{
   img.src=`anh/mau/${id}/${col}.jpg`;
 });
 </script>
+<style>
+.sw button{position:relative}
+.sw button[data-n]::after{content:attr(data-n);position:absolute;top:2px;right:2px;z-index:2;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:var(--rose);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.sw button[data-pending]::after{background:#fff;color:var(--rose);border:2px solid var(--rose);line-height:16px}
+.qrow .zero{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);padding:6px 14px;font:inherit;font-weight:700}
+@media (min-width:761px){
+#pview .pleft .cover,#pview .pleft .pvs{width:var(--pimg,75%);max-width:100%;height:auto;aspect-ratio:1;margin:0 auto}
+#pinfo{margin-top:10px;font-size:13px}
+#pinfo h3.dh{font-size:14px;margin:6px 0 2px}
+#pinfo ul.desc{margin:2px 0;font-size:13px;line-height:1.4}
+#pinfo ul.desc li{margin:1px 0;text-align:left}
+#pinfo ul.note{font-size:12px;line-height:1.35}
+#pinfo ul.desc:not(.note){display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+}
+.pright details summary{cursor:pointer;font-weight:700;margin:10px 0}
+@media (min-width:761px){
+#pview .crumb{position:sticky;top:calc(var(--stkh,0px) - 12px);z-index:55;background:var(--bg);margin:0 0 12px;padding:20px 0 10px}
+#pview .qrow,#pview .pright .acts{clip-path:inset(-24px 0 0 0)}
+#pview .pleft{top:calc(var(--stkh,0px) + 52px)}
+.pright ul.desc:not(.note){display:grid;grid-template-columns:1fr 1fr;column-gap:16px;font-size:14px;margin:4px 0}
+.pright h3.dh{margin:8px 0 2px}
+#pview .qrow,#pview .pright .acts{position:fixed;bottom:0;height:68px;box-sizing:border-box;margin:0;padding:11px 12px;z-index:80;background:var(--card);display:flex;align-items:center}
+#pview .qrow{left:0;right:55%;justify-content:flex-end;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#pview .pright .acts{left:45%;right:0;justify-content:flex-start;flex-wrap:nowrap;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#pview .pright .acts>*{flex:0 1 220px}
+#pdm{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:81;margin:0;padding:8px 16px;border-radius:12px;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.15)}
+#pdm:empty{display:none}
+body:has(#pview:not([hidden]) .acts){padding-bottom:80px}
+body:has(#pview:not([hidden]) .acts) .fab{bottom:84px}
+}
+</style>
+<script>
+// Số lượng trên ô màu + thu gọn phần Lưu ý
+(()=>{
+  const PEND={}; // số lượng đang chọn: PEND[mã sản phẩm][màu]
+  const prod=()=>P.find(y=>y.id==pdId);
+  const colorMode=()=>{const x=prod();return !!(x&&hasC(x)&&document.querySelector("#pcontent .sw"))};
+  const pend=()=>PEND[pdId]||(PEND[pdId]={});
+  const set=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
+  const badges=()=>{
+    if(!document.querySelector("#pcontent .sw"))return;
+    const p=pend();
+    document.querySelectorAll("#pcontent .sw button[data-col]").forEach(b=>{
+      const c=b.dataset.col;let n=0;
+      for(const k in cart){
+        const [id,v]=k.split(":");
+        if(parseInt(id)===Number(pdId)&&v&&v.split("|")[0]===c)n+=cart[k];
+      }
+      const want=p[c]||0;
+      if(want||n)b.dataset.n=want||n;else delete b.dataset.n;
+      b.toggleAttribute("data-pending",!!want);
+    });
+    if(!colorMode())return;
+    set(document.getElementById("qv"),String(sel?p[sel]||0:0));
+    const total=Object.values(p).reduce((a,v)=>a+v,0);
+    set(document.querySelector('#pcontent [data-da="n"]'),total?`Thêm vào giỏ (${total})`:"Thêm vào giỏ");
+  };
+  const say=t=>set(document.getElementById("pdm"),t);
+  window.addEventListener("click",e=>{
+    const t=e.target.closest('[data-q],[data-da="n"]');
+    if(!t||!t.closest("#pcontent")||!colorMode())return;
+    e.stopPropagation();e.preventDefault();
+    const p=pend();
+    if(t.dataset.da){
+      const x=prod(),list=Object.entries(p).filter(([,n])=>n>0);
+      if(!list.length)return say("Bạn chọn màu rồi bấm + để chọn số lượng nhé.");
+      if(x.opts&&x.opts.some((o,i)=>!selOpts[i]))return say("Bạn chọn đủ "+x.opts.map(o=>o.name.toLowerCase()).join(" và ")+" nhé.");
+      let total=0;
+      for(const [c,n] of list){
+        const key=pdId+":"+(x.opts?[c].concat(selOpts).join("|"):c);
+        cart[key]=(cart[key]||0)+n;total+=n;
+      }
+      PEND[pdId]={};upd();badges();
+      return say(`Đã thêm ${total} cuộn (${list.length} màu) vào giỏ ✓`);
+    }
+    if(!sel)return say("Bạn chọn màu trước nhé.");
+    const n=Math.max(0,(p[sel]||0)+parseInt(t.dataset.q));
+    if(n)p[sel]=n;else delete p[sel];
+    say("");badges();
+  },true);
+  const place=()=>{
+    const L=document.querySelector("#pcontent .pleft"),R=document.querySelector("#pcontent .pright");
+    if(!L||!R)return;
+    let box=document.querySelector("#pcontent #pinfo");
+    if(!box){
+      const first=R.querySelector("h3.dh");if(!first)return;
+      box=document.createElement("div");box.id="pinfo";
+      first.before(box);
+      let el=box.nextElementSibling;
+      while(el&&el.matches("h3.dh,ul.desc")){const nx=el.nextElementSibling;box.append(el);el=nx}
+    }
+    const wide=innerWidth>760;
+    if(wide&&box.parentElement!==L)L.append(box);
+    if(!wide&&box.parentElement!==R){const p=R.querySelector("#pprice");(p?p.closest("p"):R.firstElementChild).after(box)}
+    if(!wide||!L.offsetWidth){L.style.removeProperty("--pimg");return}
+    // cỡ ảnh: tối đa 3/4 cột, nhỏ lại nếu màn hình thấp để thấy hết phần mô tả
+    const stk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stkh"))||0;
+    const room=innerHeight-stk-52-68-box.offsetHeight-20;
+    L.style.setProperty("--pimg",Math.round(Math.max(170,Math.min(L.offsetWidth*.75,room)))+"px");
+  };
+  addEventListener("resize",place);
+  addEventListener("hashchange",()=>setTimeout(place));
+  new MutationObserver(()=>{place();badges()}).observe(document.getElementById("pcontent"),{childList:true,subtree:true});
+  document.addEventListener("click",()=>setTimeout(badges));
+  let tm;
+  document.addEventListener("click",e=>{
+    if(!e.target.closest("[data-da]"))return;
+    clearTimeout(tm);
+    tm=setTimeout(()=>{const m=document.getElementById("pdm");if(m)m.textContent=""},2500);
+  });
+  place();badges();
+})();
+</script>
 <style>.sw button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.sw button:disabled span::after{content:" (hết)"}</style>
 <script>
 const STOCK_URL=""; // dán link Cloudflare Worker vào giữa hai dấu ngoặc kép
