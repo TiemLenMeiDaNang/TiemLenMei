@@ -723,6 +723,24 @@ body:has(#pview:not([hidden]) .acts) .fab{bottom:84px}
   place();badges();
 })();
 </script>
+<script>
+// Nút sao chép link gửi khách (link có ảnh xem trước)
+(()=>{
+  const add=()=>{
+    const h=document.querySelector("#pcontent .pright");
+    if(!h||h.querySelector("#share"))return;
+    const x=P.find(y=>y.id==pdId);if(!x)return;
+    const b=document.createElement("button");b.type="button";b.id="share";b.textContent="🔗 Sao chép link sản phẩm";
+    b.style.cssText="align-self:flex-start;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:8px 16px;font:inherit;font-size:14px;margin:4px 0";
+    b.onclick=()=>{
+      const url=new URL("sp/"+pUrl(x).split("#/")[1]+".html",location.href.split("#")[0]).href;
+      navigator.clipboard.writeText(url).then(()=>b.textContent="Đã sao chép link ✓").catch(()=>b.textContent=url);
+    };
+    const p=h.querySelector("#pprice");(p?p.closest("p")||p:h.firstElementChild).after(b);
+  };
+  new MutationObserver(add).observe(document.getElementById("pcontent"),{childList:true,subtree:true});add();
+})();
+</script>
 <style>.sw button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.sw button:disabled span::after{content:" (hết)"}</style>
 <script>
 const STOCK_URL=""; // dán link Cloudflare Worker vào giữa hai dấu ngoặc kép
